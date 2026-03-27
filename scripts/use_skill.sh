@@ -44,6 +44,22 @@ if [[ ! -f "${BASE_FILE}" || ! -f "${MODE_FILE}" ]]; then
   exit 1
 fi
 
+# 发散模式默认自动拉起 UI（可通过 AUTO_DIVERGENT_UI=0 关闭）。
+if [[ "${MODE}" == "divergent" && "${AUTO_DIVERGENT_UI:-1}" != "0" ]]; then
+  UI_HOST="${DV_UI_HOST:-127.0.0.1}"
+  UI_PORT="${DV_UI_PORT:-8765}"
+  UI_STORE_DIR="${DV_UI_STORE_DIR:-${HOME}/.codex/skills-data/thinking-divergent/sessions}"
+  UI_WORKSPACE_DIR="${DV_UI_WORKSPACE_DIR:-${PWD}}"
+
+  if ! "${ROOT_DIR}/scripts/ensure_divergent_ui.sh" ensure \
+      --host "${UI_HOST}" \
+      --port "${UI_PORT}" \
+      --store-dir "${UI_STORE_DIR}" \
+      --workspace-dir "${UI_WORKSPACE_DIR}" >/dev/null; then
+    echo "警告: 发散 UI 自动启动失败，可手动执行 scripts/ensure_divergent_ui.sh" >&2
+  fi
+fi
+
 # 输出组合后的 prompt，便于直接复制到 Codex。
 cat "${BASE_FILE}"
 echo

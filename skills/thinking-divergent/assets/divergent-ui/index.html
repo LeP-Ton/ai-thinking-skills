@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Divergent 多版本生成引擎 - MVP</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Divergent 多版本生成引擎</h1>
+      <p class="subtitle">MVP：API + 树图 + 节点切换 + 多选落地</p>
+    </div>
+    <div class="status" id="serverStatus">连接中...</div>
+  </header>
+
+  <main class="layout">
+    <section class="panel controls">
+      <h2>会话控制</h2>
+
+      <label>Store 目录</label>
+      <input id="storeDirInput" placeholder="~/.codex/skills-data/thinking-divergent/sessions" />
+
+      <label>Workspace 目录</label>
+      <input id="workspaceDirInput" placeholder="版本落地目录" />
+
+      <label>新问题</label>
+      <textarea id="questionInput" rows="3" placeholder="例如：为 ai-ppt 生成 3 套不同风格的首页与目录页"></textarea>
+
+      <div class="grid2">
+        <div>
+          <label>初始化版本数</label>
+          <input id="countInput" type="number" min="2" value="3" />
+        </div>
+        <div>
+          <label>Session ID（可选）</label>
+          <input id="sessionIdInput" placeholder="留空自动生成" />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="newSessionBtn">新建会话</button>
+        <button id="refreshSessionsBtn" class="ghost">刷新会话</button>
+      </div>
+
+      <label>已存在会话</label>
+      <select id="sessionSelect"></select>
+
+      <div class="actions">
+        <button id="loadTreeBtn">加载树图</button>
+        <button id="selectionModeBtn" class="ghost">选择模式：关</button>
+      </div>
+
+      <div class="actions">
+        <button id="applySelectedBtn">落地已选版本（multi）</button>
+        <button id="applyActiveBtn" class="ghost">落地激活版本（active）</button>
+      </div>
+
+      <div class="actions">
+        <label class="checkbox">
+          <input type="checkbox" id="autoApplySwitchCheckbox" checked />
+          <span>节点切换时自动落地 active</span>
+        </label>
+      </div>
+
+      <h3>分支生成</h3>
+      <div class="grid2">
+        <div>
+          <label>分支数</label>
+          <input id="branchCountInput" type="number" min="1" value="2" />
+        </div>
+        <div>
+          <label>标题前缀</label>
+          <input id="branchPrefixInput" value="分支版本-" />
+        </div>
+      </div>
+      <label class="checkbox">
+        <input type="checkbox" id="branchCopyArtifactsCheckbox" checked />
+        <span>复制父版本产物</span>
+      </label>
+      <button id="branchBtn" class="ghost">从激活版本继续发散</button>
+
+      <h3>当前状态</h3>
+      <div class="kv">
+        <div>Session</div><div id="currentSessionText">-</div>
+        <div>Active</div><div id="currentActiveText">-</div>
+        <div>Selected</div><div id="currentSelectedText">-</div>
+      </div>
+    </section>
+
+    <section class="panel tree-panel">
+      <h2>版本树图</h2>
+      <div class="tree-wrap" id="treeWrap">
+        <svg id="treeSvg"></svg>
+      </div>
+    </section>
+
+    <section class="panel detail">
+      <h2>版本详情</h2>
+      <div class="detail-body" id="detailBody">
+        <p class="muted">点击树图节点后显示详情。</p>
+      </div>
+
+      <h3>日志</h3>
+      <pre id="logBox" class="log"></pre>
+      <button id="clearLogBtn" class="ghost">清空日志</button>
+    </section>
+  </main>
+
+  <template id="detailTemplate">
+    <div class="grid1">
+      <label>Version ID</label>
+      <input id="detailVersionId" readonly />
+
+      <label>Parent ID</label>
+      <input id="detailParentId" placeholder="R0 或其他版本ID" />
+
+      <label>标题</label>
+      <input id="detailTitle" />
+
+      <label>摘要</label>
+      <textarea id="detailSummary" rows="2"></textarea>
+
+      <label>实施路径</label>
+      <textarea id="detailApproach" rows="2"></textarea>
+
+      <div class="grid2">
+        <div>
+          <label>成本</label>
+          <input id="detailCost" />
+        </div>
+        <div>
+          <label>风险</label>
+          <input id="detailRisk" />
+        </div>
+      </div>
+
+      <label>验证方式</label>
+      <input id="detailValidation" />
+
+      <div class="grid2">
+        <div>
+          <label>状态</label>
+          <input id="detailStatus" placeholder="draft/selected/applied" />
+        </div>
+        <div>
+          <label>标签（逗号）</label>
+          <input id="detailTags" />
+        </div>
+      </div>
+
+      <label>产物文件</label>
+      <textarea id="detailArtifacts" rows="4" readonly></textarea>
+
+      <div class="actions">
+        <button id="saveDetailBtn">保存版本（refine）</button>
+        <button id="reloadDetailBtn" class="ghost">重新加载详情</button>
+      </div>
+    </div>
+  </template>
+
+  <script src="/app.js"></script>
+</body>
+</html>
